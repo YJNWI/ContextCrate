@@ -1,18 +1,33 @@
 # Seguridad y privacidad
 
-AIChatArchive procesa la conversación en tu ordenador. No usa servidores propios ni servicios
-intermedios. Se conecta únicamente a la URL original y a los recursos que esa página necesita
-para mostrar imágenes o adjuntos.
+ContextCrate procesa la conversación en el ordenador del usuario. No utiliza un servidor propio
+ni un servicio intermediario para interpretar el chat. Chromium sí se conecta a la plataforma
+original y a los dominios que esta utiliza para servir imágenes y adjuntos.
+
+## Qué protege el modo privado
+
+`--hide-source-link` evita que el enlace original y la URL final tras redirecciones aparezcan en
+los archivos exportados. Usa un contexto de Chromium efímero y escanea la exportación antes de
+crear el ZIP.
+
+Esto no equivale a anonimato frente a la plataforma original ni promete borrado forense de copias
+temporales internas de Python, Playwright, el sistema operativo o Chromium.
+
+## Diagnósticos
+
+- `--debug` guarda HTML y captura originales. Pueden contener la conversación completa.
+- `--debug-safe` guarda una estructura limitada del DOM sin texto, formularios, capturas ni URLs
+  completas. Revísala igualmente antes de publicarla.
 
 ## Datos sensibles
 
-- No publiques un enlace de conversación si contiene información sensible.
-- El perfil de navegador local puede contener cookies de sesión. La carpeta `.browser-profile`
-  está excluida de Git por defecto y no debe compartirse.
-- No subas a GitHub los archivos exportados si contienen información privada.
-- El HTML generado es estático y no incluye una caja para escribir, pero cualquier archivo local
-  puede ser editado por alguien con herramientas externas.
+- No publiques enlaces de conversaciones privadas.
+- `.browser-profile/` puede contener cookies de sesión y está excluida de Git.
+- `exports/` puede contener conversaciones, imágenes y documentos personales y está excluida de Git.
+- Una copia HTML es de solo lectura desde su interfaz, pero cualquier archivo local puede editarse
+  con herramientas externas. Las sumas SHA-256 permiten detectar cambios.
 
-## Informar de un problema
+## Informar de una vulnerabilidad
 
-Abre un issue sin adjuntar conversaciones privadas, cookies, tokens ni capturas con datos sensibles.
+Utiliza la sección **Security** del repositorio. No abras un issue público con tokens, cookies,
+credenciales, conversaciones privadas o capturas sensibles.

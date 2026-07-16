@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "generator": "ContextCrate",
+  "generator_version": "0.2.0",
+  "provider": "Proveedor de demostración",
+  "provider_key": "demo",
+  "title": "Cómo trasladar un proyecto entre asistentes de IA",
+  "exported_at": "2026-07-17T00:00:00+02:00",
+  "message_count": 2,
+  "image_count": 1,
+  "attachment_count": 1,
+  "source_link_included": false,
+  "files": {
+    "conversation": "conversacion.md",
+    "instruction": "INSTRUCCION_PARA_LA_OTRA_IA.txt",
+    "images_directory": "imagenes",
+    "attachments_directory": "adjuntos"
+  }
+}

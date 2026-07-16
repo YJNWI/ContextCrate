@@ -1,0 +1,13 @@
+[
+  {"key": "chatgpt", "url": "https://chatgpt.com/share/example"},
+  {"key": "gemini", "url": "https://share.gemini.google/example"},
+  {"key": "claude", "url": "https://claude.ai/share/example"},
+  {"key": "perplexity", "url": "https://www.perplexity.ai/search/example"},
+  {"key": "copilot", "url": "https://copilot.microsoft.com/shares/example"},
+  {"key": "grok", "url": "https://grok.com/share/example"},
+  {"key": "deepseek", "url": "https://chat.deepseek.com/a/chat/s/example"},
+  {"key": "mistral", "url": "https://chat.mistral.ai/chat/example"},
+  {"key": "poe", "url": "https://poe.com/s/example"},
+  {"key": "meta", "url": "https://www.meta.ai/share/example"},
+  {"key": "huggingchat", "url": "https://huggingface.co/chat/conversation/example"}
+]

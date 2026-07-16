@@ -1,5 +1,5 @@
-from aichatarchive.models import Conversation, Message
-from aichatarchive.render import render_html
+from contextcrate.models import Conversation, Message
+from contextcrate.render import render_html
 
 
 def test_offline_html_has_no_composer() -> None:

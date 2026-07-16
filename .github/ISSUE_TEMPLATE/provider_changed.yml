@@ -1,0 +1,26 @@
+name: Una plataforma ha cambiado
+description: El extractor ya no reconoce correctamente una web de IA
+title: "[Proveedor] "
+labels: ["provider-change"]
+body:
+  - type: markdown
+    attributes:
+      value: "Usa --debug-safe. No adjuntes el HTML original ni capturas con contenido privado."
+  - type: input
+    id: provider
+    attributes:
+      label: Plataforma y dominio
+      placeholder: "Gemini — share.gemini.google"
+    validations:
+      required: true
+  - type: textarea
+    id: symptom
+    attributes:
+      label: Síntoma
+      placeholder: "Encuentra 0 mensajes / roles incorrectos / imágenes ausentes..."
+    validations:
+      required: true
+  - type: textarea
+    id: safe_files
+    attributes:
+      label: Archivos de --debug-safe revisados

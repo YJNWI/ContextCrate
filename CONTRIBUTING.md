@@ -1,11 +1,13 @@
-# Contribuir
+# Contribuir a ContextCrate
 
-1. Crea un fork.
-2. Crea una rama para el cambio.
-3. Instala el modo de desarrollo: `pip install -e '.[dev]'`.
-4. Ejecuta `pytest` y `ruff check .`.
-5. No incluyas enlaces privados, cookies, tokens ni conversaciones reales en los tests.
-6. Abre un pull request explicando qué proveedor o selector se ha actualizado.
+1. Crea un fork y una rama para el cambio.
+2. Instala el modo de desarrollo: `pip install -e '.[dev]'`.
+3. Ejecuta `pytest -q` y `ruff check .`.
+4. No incluyas chats reales, enlaces privados, cookies, tokens ni documentos personales.
+5. Para cambios de proveedor, usa fixtures ficticios o anonimizados.
+6. Prefiere atributos semánticos, ARIA y `data-testid` antes que clases generadas.
+7. Adjunta diagnósticos creados con `--debug-safe`, nunca HTML o capturas sin revisar.
 
-Los extractores de plataformas cambian con frecuencia. Procura usar atributos semánticos,
-`data-testid`, roles ARIA y selectores alternativos antes que clases generadas.
+Las plataformas cambian sin aviso. Una detección por dominio no garantiza que texto, imágenes y
+adjuntos sigan siendo extraíbles; documenta claramente qué se probó en vivo y qué se validó solo
+con fixtures.

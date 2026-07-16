@@ -3,16 +3,19 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aichatarchive"
-version = "0.1.2"
-description = "Exporta conversaciones compartidas de distintas IAs a archivos offline y de solo lectura."
+name = "contextcrate"
+version = "0.2.0"
+description = "Private AI chat archiving, offline read-only exports, and portable context transfer."
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [
   {name = "YJNWI"}
 ]
-keywords = ["chatgpt", "gemini", "claude", "perplexity", "export", "offline", "archive"]
+keywords = [
+  "chatgpt", "gemini", "claude", "perplexity", "export", "offline",
+  "archive", "context", "handoff", "read-only", "privacy"
+]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
@@ -22,6 +25,7 @@ classifiers = [
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Internet :: WWW/HTTP :: Browsers",
   "Topic :: Utilities",
 ]
@@ -38,11 +42,13 @@ dev = [
 ]
 
 [project.scripts]
-aichatarchive = "aichatarchive.cli:main"
+contextcrate = "contextcrate.cli:main"
+aichatarchive = "contextcrate.cli:legacy_main"
 
 [project.urls]
-Homepage = "https://github.com/YJNWI/AIChatArchive"
-Issues = "https://github.com/YJNWI/AIChatArchive/issues"
+Homepage = "https://github.com/YJNWI/ContextCrate"
+Issues = "https://github.com/YJNWI/ContextCrate/issues"
+Changelog = "https://github.com/YJNWI/ContextCrate/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

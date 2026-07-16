@@ -1,0 +1,15 @@
+PAQUETE DE CONTEXTO PARA OTRA IA
+==================================
+
+Este paquete contiene una conversación exportada por ContextCrate para poder
+entregarla a otro asistente de IA sin depender del chat original.
+
+Orden recomendado:
+1. Adjunta INSTRUCCION_PARA_LA_OTRA_IA.txt.
+2. Adjunta conversacion.md.
+3. Adjunta las imágenes y documentos necesarios de imagenes/ y adjuntos/.
+4. Si la conversación es demasiado grande, divide los archivos o pide a la IA
+   que los lea por partes sin perder las decisiones ya establecidas.
+
+El paquete es una copia estática. No concede acceso a la cuenta ni permite
+continuar o modificar la conversación original.

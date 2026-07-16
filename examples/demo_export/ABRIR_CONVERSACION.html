@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' data:; object-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; frame-src 'none';">
+  <title>Cómo trasladar un proyecto entre asistentes de IA</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --text: #17191c;
+  --muted: #657080;
+  --user: #e8f0ff;
+  --assistant: #f1f1f4;
+  --unknown: #fff4d6;
+  --border: #d9dde4;
+  --accent: #315efb;
+  --code: #111318;
+  --code-text: #f6f7f9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101216;
+    --panel: #171a20;
+    --text: #f2f3f5;
+    --muted: #a1a8b3;
+    --user: #182844;
+    --assistant: #20242b;
+    --unknown: #3b321d;
+    --border: #303640;
+    --accent: #8aa4ff;
+    --code: #090a0c;
+    --code-text: #f6f7f9;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+a { color: var(--accent); overflow-wrap: anywhere; }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 18px max(20px, calc((100vw - 980px) / 2));
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(16px);
+}
+header h1 { margin: 0 0 4px; font-size: 22px; }
+.meta { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.toolbar { margin-top: 12px; display: flex; gap: 8px; }
+.search {
+  width: min(460px, 100%);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+}
+main { width: min(980px, calc(100% - 28px)); margin: 28px auto 80px; }
+.message {
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--assistant);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 5%);
+}
+.message.user { background: var(--user); margin-left: min(10%, 90px); }
+.message.assistant { margin-right: min(4%, 40px); }
+.message.unknown { background: var(--unknown); }
+.message-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 10px; }
+.message-head strong { font-size: 15px; }
+.message-head span { color: var(--muted); font-size: 12px; }
+.content { overflow-wrap: anywhere; }
+.content > :first-child { margin-top: 0; }
+.content > :last-child { margin-bottom: 0; }
+.content img, .asset-image {
+  display: block;
+  max-width: 100%;
+  max-height: 780px;
+  object-fit: contain;
+  margin: 14px 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+pre {
+  overflow-x: auto;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--code);
+  color: var(--code-text);
+  white-space: pre-wrap;
+}
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+blockquote { margin-left: 0; padding-left: 14px; border-left: 4px solid var(--border); color: var(--muted); }
+.asset-card {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+}
+.asset-error { color: #b42318; }
+.empty { padding: 30px; text-align: center; color: var(--muted); }
+footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 36px; }
+@media print {
+  header { position: static; backdrop-filter: none; }
+  .toolbar { display: none; }
+  body { background: white; color: black; }
+  main { width: 100%; margin: 15px 0; }
+  .message { break-inside: avoid; box-shadow: none; }
+  a { color: black; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cómo trasladar un proyecto entre asistentes de IA</h1>
+  <div class="meta">Proveedor: Proveedor de demostración · Exportado: 2026-07-17T00:00:00+02:00</div>
+  <div class="meta">Origen: oculto por privacidad</div>
+  <div class="toolbar"><input id="search" class="search" type="search" placeholder="Buscar dentro de la conversación…"></div>
+</header>
+<main>
+<article class="message user" data-index="1">
+              <div class="message-head"><strong>Usuario</strong>
+              <span>Mensaje 1</span></div>
+              <div class="content"><p>Necesito conservar este proyecto para leerlo offline y poder entregárselo después a otra IA. Revisa el diagrama y los requisitos adjuntos.</p></div><figure class="asset-card"><img class="asset-image" src="imagenes/diagrama_contexto.svg" alt="Flujo desde el chat original hasta otra IA"><figcaption>Flujo desde el chat original hasta otra IA</figcaption></figure><div class="asset-card">📎 <a download href="adjuntos/requisitos_demo.txt">Requisitos de demostración</a></div>
+            </article><article class="message assistant" data-index="2">
+              <div class="message-head"><strong>Asistente de IA</strong>
+              <span>Mensaje 2</span></div>
+              <div class="content"><p>He entendido cuatro requisitos:</p><ol><li>Lectura sin conexión.</li><li>Copia estática.</li><li>Recursos descargados.</li><li>Paquete de contexto portátil.</li></ol><p>La exportación debe mantener las decisiones anteriores sin conceder acceso al chat original.</p></div>
+            </article>
+<footer>Copia estática de solo lectura generada por ContextCrate. No permite continuar la conversación.</footer>
+</main>
+<script>
+const search = document.getElementById('search');
+search?.addEventListener('input', () => {
+  const needle = search.value.toLocaleLowerCase();
+  for (const message of document.querySelectorAll('.message')) {
+    message.hidden = needle && !message.innerText.toLocaleLowerCase().includes(needle);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+  <rect width="900" height="420" rx="28" fill="#f4f6fb"/>
+  <rect x="55" y="105" width="220" height="130" rx="18" fill="#dce6ff" stroke="#6579b8" stroke-width="3"/>
+  <rect x="340" y="105" width="220" height="130" rx="18" fill="#e9e5ff" stroke="#7569aa" stroke-width="3"/>
+  <rect x="625" y="105" width="220" height="130" rx="18" fill="#ddf3e8" stroke="#4e8a6c" stroke-width="3"/>
+  <path d="M275 170h65M560 170h65" stroke="#424958" stroke-width="5" marker-end="url(#a)"/>
+  <defs><marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0l12 6-12 6z" fill="#424958"/></marker></defs>
+  <text x="165" y="155" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#23345b">Chat original</text>
+  <text x="165" y="195" text-anchor="middle" font-family="Arial" font-size="18" fill="#384968">Mensajes + archivos</text>
+  <text x="450" y="155" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#342c62">ContextCrate</text>
+  <text x="450" y="195" text-anchor="middle" font-family="Arial" font-size="18" fill="#51487a">Copia offline</text>
+  <text x="735" y="155" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#24543c">Otra IA</text>
+  <text x="735" y="195" text-anchor="middle" font-family="Arial" font-size="18" fill="#37674e">Contexto portátil</text>
+  <text x="450" y="320" text-anchor="middle" font-family="Arial" font-size="24" font-weight="700" fill="#232832">Ejemplo ficticio sin datos personales</text>
+</svg>

@@ -1,3 +1,4 @@
-from .cli import main
+from contextcrate.cli import legacy_main
 
-raise SystemExit(main())
+if __name__ == "__main__":
+    raise SystemExit(legacy_main())

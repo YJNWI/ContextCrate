@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">Vista previa de ContextCrate</title>
+<desc id="desc">Interfaz de lectura offline con mensajes del usuario y de una IA.</desc>
+<rect width="1200" height="650" rx="28" fill="#eef1f6"/>
+<rect x="42" y="34" width="1116" height="582" rx="22" fill="#ffffff" stroke="#d5dae3" stroke-width="2"/>
+<rect x="42" y="34" width="1116" height="104" rx="22" fill="#171a20"/>
+<circle cx="82" cy="70" r="9" fill="#ff5f57"/><circle cx="112" cy="70" r="9" fill="#febc2e"/><circle cx="142" cy="70" r="9" fill="#28c840"/>
+<text x="184" y="78" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#fff">ContextCrate · Private AI Chat Archive</text>
+<text x="184" y="112" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="16" fill="#b7beca">Copia estática · imágenes locales · sin caja de escritura</text>
+<rect x="105" y="177" width="930" height="128" rx="18" fill="#e8f0ff" stroke="#cbd8f4"/>
+<text x="138" y="214" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="18" font-weight="700" fill="#172038">Usuario · Mensaje 1</text>
+<text x="138" y="252" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="20" fill="#172038">Resume el proyecto y conserva todas las decisiones anteriores.</text>
+<rect x="105" y="337" width="990" height="205" rx="18" fill="#f1f1f4" stroke="#d9dde4"/>
+<text x="138" y="375" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="18" font-weight="700" fill="#17191c">Asistente · Mensaje 2</text>
+<text x="138" y="415" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="20" fill="#17191c">He leído el historial, las imágenes y los adjuntos.</text>
+<text x="138" y="451" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="20" fill="#17191c">El paquete de contexto permite continuar en otra IA</text>
+<text x="138" y="487" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="20" fill="#17191c">sin dar acceso al chat original.</text>
+<rect x="850" y="562" width="245" height="34" rx="17" fill="#315efb"/>
+<text x="972" y="585" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="15" font-weight="700" fill="#fff">OFFLINE · SOLO LECTURA</text>
+</svg>

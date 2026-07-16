@@ -1,3 +1,5 @@
-"""AIChatArchive."""
+"""Compatibilidad temporal con el nombre anterior AIChatArchive."""
 
-__version__ = "0.1.2"
+from contextcrate import __version__
+
+__all__ = ["__version__"]

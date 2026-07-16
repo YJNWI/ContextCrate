@@ -1,18 +1,59 @@
-# AIChatArchive
+# ContextCrate
 
-Exportador local de conversaciones de IA a archivos **offline**, estáticos y de solo lectura.
+### Private AI Chat Archive & Context Transfer
 
-Pega un enlace compartido de ChatGPT, Gemini, Claude, Perplexity, Copilot u otra web de IA. El
-programa abre la página con Chromium mediante Playwright, detecta el proveedor, extrae la
-conversación, descarga las imágenes y los adjuntos que pueda recuperar y crea un paquete que se
-puede leer sin conexión.
+**Local processing. Offline archives. Portable context.**
 
-> Estado: **alpha**. Las plataformas cambian su HTML con frecuencia. Los adaptadores principales
-> incluyen varios selectores alternativos y un extractor genérico, pero pueden necesitar ajustes.
+[![tests](https://github.com/YJNWI/ContextCrate/actions/workflows/tests.yml/badge.svg)](https://github.com/YJNWI/ContextCrate/actions/workflows/tests.yml)
+[![CodeQL](https://github.com/YJNWI/ContextCrate/actions/workflows/codeql.yml/badge.svg)](https://github.com/YJNWI/ContextCrate/actions/workflows/codeql.yml)
+[![release](https://img.shields.io/github/v/release/YJNWI/ContextCrate?include_prereleases)](https://github.com/YJNWI/ContextCrate/releases)
+[![license](https://img.shields.io/github/license/YJNWI/ContextCrate)](LICENSE)
+[![python](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
 
-## Qué genera
+**Exporta, conserva, comparte y continúa tus conversaciones de IA de forma privada.**
 
-La exportación predeterminada crea una carpeta y un ZIP con esta estructura aproximada:
+ContextCrate abre un enlace compartido con Chromium, detecta la plataforma, extrae los mensajes y
+descarga las imágenes y adjuntos recuperables. Después crea una copia offline, estática y sin caja
+de escritura, además de un paquete preparado para entregar el contexto a otra IA.
+
+> Proyecto anteriormente llamado **AIChatArchive**. La versión 0.2.0 introduce el nuevo nombre y
+> mantiene temporalmente el comando antiguo como alias.
+
+![Vista previa de una exportación de ContextCrate](docs/demo-preview.svg)
+
+> Estado: **Alpha**. Las plataformas cambian su HTML sin aviso. Revisa siempre la exportación,
+> especialmente cuando una compatibilidad figure como experimental.
+
+## Por qué usarlo
+
+### Compartir un chat sin dar acceso al original
+
+La persona que recibe la exportación puede leer mensajes, imágenes y adjuntos sin iniciar sesión y
+sin conexión a Internet. La copia no incluye compositor ni botón de envío y no permite modificar o
+continuar el chat original.
+
+Como cualquier archivo local, su propia copia podría editarse con herramientas externas.
+`SHA256SUMS.txt` permite detectar modificaciones posteriores.
+
+### Pasar el contexto a otra IA
+
+El modo **Paquete para otra IA** genera `PAQUETE_CONTEXTO_IA/` con:
+
+```text
+PAQUETE_CONTEXTO_IA/
+├── LEEME_PRIMERO.txt
+├── INSTRUCCION_PARA_LA_OTRA_IA.txt
+├── conversacion.md
+├── manifest.json
+├── imagenes/
+└── adjuntos/
+```
+
+Puedes adjuntar esos archivos a otro chat para continuar un proyecto en otra plataforma, conservar
+decisiones y requisitos o superar un límite de contexto. La IA receptora solo podrá procesar los
+formatos y la cantidad de información que admita su propio modelo.
+
+## Resultado generado
 
 ```text
 Proveedor_Titulo_20260716_230000/
@@ -23,340 +64,163 @@ Proveedor_Titulo_20260716_230000/
 ├── conversacion.txt
 ├── conversacion.json
 ├── SHA256SUMS.txt
+├── PRIVACIDAD.txt                 # modo privado
+├── ADVERTENCIAS_EXTRACCION.txt    # solo cuando se detectan riesgos
+├── PAQUETE_CONTEXTO_IA/           # modo context
 ├── imagenes/
-│   ├── usuario_001_001.jpg
-│   └── ia_002_002.png
 └── adjuntos/
-    └── documento.pdf
 ```
 
-### Dos HTML diferentes
+- `ABRIR_CONVERSACION.html`: HTML ligero que usa las carpetas locales.
+- `CONVERSACION_UN_SOLO_ARCHIVO.html`: incrusta recursos como Base64 y puede enviarse solo.
+- `conversacion.pdf`: copia fija para lectura e impresión.
+- `conversacion.md`: formato recomendado para entregar texto a otra IA.
 
-- `ABRIR_CONVERSACION.html`: usa las carpetas locales `imagenes/` y `adjuntos/`. Es la opción más
-  ligera y recomendable dentro del ZIP.
-- `CONVERSACION_UN_SOLO_ARCHIVO.html`: incrusta imágenes y adjuntos como datos Base64. Es más
-  grande, pero puedes enviar **un solo archivo**.
+Los HTML aplican una política de seguridad que bloquea conexiones automáticas de red.
 
-Ambos son estáticos: no tienen caja de escritura, botón de envío, cookies ni credenciales. El
-contenido puede buscarse desde la barra superior y se puede imprimir. El HTML usa una política de
-seguridad que bloquea conexiones de red automáticas.
+## Compatibilidad
 
-## Proveedores
+| Plataforma | Detección | Texto | Imágenes/adjuntos | Comprobación actual |
+|---|---:|---:|---:|---|
+| Google Gemini | Sí | Sí | Inicial | Probada en vivo en macOS |
+| OpenAI ChatGPT | Sí | Experimental | Experimental | Detección automatizada; prueba en vivo pendiente |
+| Anthropic Claude | Sí | Experimental | Experimental | Detección automatizada; prueba en vivo pendiente |
+| Perplexity | Sí | Experimental | Experimental | Detección automatizada; prueba en vivo pendiente |
+| Microsoft Copilot | Sí | Experimental | Experimental | Detección automatizada; prueba en vivo pendiente |
+| Grok, DeepSeek, Mistral, Poe, Meta AI, HuggingChat | Sí | Experimental | Experimental | Detección y extractor genérico |
+| Otras webs | Genérica | Experimental | Experimental | Sin garantía |
 
-Detección incluida para:
+**Detectar un dominio no garantiza una exportación completa.** Usa `--debug-safe` y abre un issue
+cuando una plataforma cambie.
 
-- OpenAI ChatGPT
-- Google Gemini
-- Anthropic Claude
-- Perplexity
-- Microsoft Copilot
-- Proveedor desconocido mediante extractor genérico
-
-La detección automática no significa que cualquier web vaya a extraerse perfectamente. Cada
-plataforma usa una estructura distinta y puede cambiarla sin aviso.
-
-## Casos de uso principales
-
-### Compartir una conversación sin dar acceso al chat original
-
-AIChatArchive permite convertir una conversación de IA en una copia estática,
-offline y de solo lectura desde su interfaz.
-
-Esto resulta especialmente útil cuando quieres compartir un chat con otra
-persona sin darle acceso a tu cuenta ni permitirle continuar la conversación.
-
-La persona que recibe la exportación puede:
-
-- Leer todos los mensajes.
-- Consultar las imágenes y archivos adjuntos incluidos.
-- Abrir la conversación sin conexión a Internet.
-- Buscar contenido dentro del documento.
-- Conservar una copia aunque el enlace original deje de funcionar.
-
-La copia exportada:
-
-- No incluye un cuadro para escribir.
-- No tiene botón para enviar mensajes.
-- No permite continuar la conversación.
-- No proporciona acceso a la cuenta del propietario.
-- No permite modificar el chat original.
-
-> **Nota:** como ocurre con cualquier archivo local, una persona con las
-> herramientas adecuadas podría modificar manualmente su propia copia del
-> HTML, Markdown o PDF. Esto nunca modifica la conversación original.
-> Los archivos de integridad SHA-256 permiten detectar cambios en el paquete
-> exportado.
-
-### Trasladar el contexto de un chat a otra IA
-
-También puedes usar AIChatArchive para guardar una conversación completa como
-un conjunto de archivos y entregársela después a otro asistente de IA.
-
-Por ejemplo:
-
-1. Exporta la conversación en modo **Archivo completo**.
-2. Abre un nuevo chat en otra plataforma.
-3. Adjunta `conversacion.md`, `conversacion.pdf`,
-   `CONVERSACION_UN_SOLO_ARCHIVO.html` o los archivos que necesites.
-4. Pide a la nueva IA que lea la conversación y la utilice como contexto.
-
-Ejemplo de instrucción:
-
-> Lee la conversación adjunta y úsala como contexto de partida. Respeta las
-> decisiones, requisitos, datos y avances ya establecidos. Antes de continuar,
-> resume brevemente lo que has entendido.
-
-Esto permite:
-
-- Continuar un proyecto en otra plataforma de IA.
-- Cambiar de modelo sin perder el trabajo anterior.
-- Entregar el historial completo a otra persona o equipo.
-- Conservar decisiones, requisitos, código, imágenes y documentos.
-- Crear una copia de seguridad portátil de conversaciones importantes.
-
-La cantidad de información que la nueva IA pueda procesar dependerá de los
-formatos de archivo que admita y del límite de contexto del modelo. Para chats
-muy largos, `conversacion.md` suele ser el formato más fácil de interpretar.
-Las imágenes y adjuntos pueden subirse junto a él cuando sean necesarios.
-
-## Instalación en macOS
-
-### 1. Comprobar Python
-
-Abre Terminal y ejecuta:
+## Instalación rápida en macOS
 
 ```bash
-python3 --version
-```
-
-Necesitas Python 3.11 o posterior. Si no lo tienes, instala Python desde python.org o con Homebrew:
-
-```bash
-brew install python
-```
-
-### 2. Descargar el proyecto
-
-Cuando esté en GitHub:
-
-```bash
-git clone https://github.com/YJNWI/AIChatArchive.git
-cd AIChatArchive
-```
-
-Mientras lo pruebas desde un ZIP:
-
-```bash
-cd ~/Downloads
-unzip AIChatArchive.zip
-cd AIChatArchive
-```
-
-### 3. Crear un entorno virtual
-
-```bash
+git clone https://github.com/YJNWI/ContextCrate.git
+cd ContextCrate
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-Cuando el entorno esté activo verás `(.venv)` al principio de la línea de Terminal.
-
-### 4. Instalar el programa
-
-```bash
 python -m pip install --upgrade pip
 pip install -e .
-```
-
-### 5. Instalar Chromium para Playwright
-
-```bash
 python -m playwright install chromium
+contextcrate --version
 ```
 
-## Primer uso
+También puedes ejecutar `INSTALAR_MAC.command` y después `ABRIR_CONTEXTCRATE.command`.
 
-Ejecuta:
+## Uso interactivo
 
 ```bash
-aichatarchive
+contextcrate
 ```
 
-El programa te pedirá el enlace, si quieres mostrar u ocultar ese enlace en la copia y el tipo de paquete. También puedes pasar el enlace directamente:
+El programa pregunta:
+
+1. El enlace de la conversación.
+2. Si el enlace original debe aparecer en los archivos.
+3. Qué paquete quieres generar.
+
+### Modos
 
 ```bash
-aichatarchive "https://share.gemini.google/XXXXXXXX"
+contextcrate "URL" --mode share
+contextcrate "URL" --mode complete
+contextcrate "URL" --mode context
 ```
 
-### Ocultar el enlace original
+- `share`: HTML offline, HTML único, PDF, multimedia y ZIP.
+- `complete`: añade JSON, Markdown y TXT.
+- `context`: añade el paquete para transferir la conversación a otra IA.
 
-Cuando respondas **No** a la pregunta sobre el enlace, AIChatArchive activa el modo privado:
-
-- no muestra ni guarda el enlace original en HTML, PDF, Markdown, TXT o JSON;
-- lo mantiene protegido en memoria y solo lo reconstruye temporalmente para abrir la página;
-- usa un Chromium efímero que no escribe historial, cookies ni la URL en `.browser-profile/`;
-- guarda únicamente una huella SHA-256 no reversible en el JSON completo;
-- desactiva `--debug`, porque una captura o el HTML original podrían volver a mostrar el enlace.
-
-Para elegirlo directamente desde Terminal:
-
-```bash
-aichatarchive "URL" --hide-source-link
-aichatarchive "URL" --show-source-link
-```
-
-El navegador necesita recibir la URL en texto normal durante el instante de navegación. Python y Chromium pueden crear copias temporales internas, por lo que no se promete borrado forense de la memoria; el objetivo es evitar que el enlace quede expuesto en archivos, mensajes de Terminal, historial o perfiles persistentes.
-
-La ventana de Chromium se abre de forma visible por defecto. Esto facilita comprobar que la
-conversación se ha cargado y suele funcionar mejor que el modo invisible.
-
-Los resultados aparecen en:
-
-```text
-./exports/
-```
-
-## Ejemplos
-
-### Exportación completa
-
-```bash
-aichatarchive "https://chatgpt.com/share/XXXXXXXX" --mode complete
-```
-
-### Paquete sencillo para compartir
-
-```bash
-aichatarchive "https://claude.ai/share/XXXXXXXX" --mode share
-```
-
-### Conversación privada o página que exige iniciar sesión
-
-```bash
-aichatarchive "https://gemini.google.com/app/XXXXXXXX" --login
-```
-
-Se abrirá Chromium. Inicia sesión manualmente, deja la conversación visible y vuelve a Terminal
-para pulsar Intro. La sesión se conserva localmente en `.browser-profile/`.
-
-### Ejecutar sin mostrar el navegador
-
-```bash
-aichatarchive "URL" --headless
-```
-
-### Guardar diagnóstico cuando una plataforma cambie
-
-```bash
-aichatarchive "URL" --login --debug
-```
-
-Esto añade una captura y el HTML renderizado dentro de `diagnostico/`. Revísalos antes de
-compartirlos porque pueden contener datos de la conversación.
-
-### Elegir otra carpeta de salida
-
-```bash
-aichatarchive "URL" --output ~/Desktop/ChatsGuardados
-```
-
-### No generar PDF
-
-```bash
-aichatarchive "URL" --no-pdf
-```
-
-### No generar ZIP
-
-```bash
-aichatarchive "URL" --no-zip
-```
-
-### No crear el HTML autocontenido grande
-
-```bash
-aichatarchive "URL" --no-single-file
-```
+También puedes añadir `--context-pack` a cualquier modo.
 
 ## Privacidad
 
-AIChatArchive no usa Jina, APIs de terceros ni un servidor propio. El navegador se conecta a la
-plataforma original y a los dominios desde los que esa plataforma sirve sus imágenes y adjuntos.
-
-El modo `--hide-source-link` evita que el enlace de la conversación aparezca en los archivos
-exportados y abre la página en un contexto efímero. El enlace se protege mientras lo mantiene el
-proceso y se reconstruye solo para las operaciones que necesariamente requieren navegar a él.
-
-La carpeta `.browser-profile/` puede guardar cookies de inicio de sesión. Está incluida en
-`.gitignore`; no la publiques ni la envíes a otras personas.
-
-Un enlace compartido sigue teniendo la privacidad que le haya dado la plataforma original. Si es
-público, cualquiera que lo tenga puede abrirlo hasta que lo revoques.
-
-## Solo lectura e integridad
-
-La copia exportada no permite escribir ni continuar el chat. No concede acceso a tu cuenta y no
-contiene una sesión funcional. Como cualquier archivo local, alguien con herramientas externas
-puede modificar su propia copia. `SHA256SUMS.txt` permite detectar cambios posteriores.
-
-Para comprobar los hashes en macOS desde dentro de la carpeta exportada:
+ContextCrate no envía la conversación a un servidor propio ni a un servicio intermediario. El
+navegador sí debe conectarse a la plataforma original y a los dominios que esta utiliza para servir
+sus recursos.
 
 ```bash
-shasum -a 256 -c SHA256SUMS.txt
+contextcrate "URL" --hide-source-link
 ```
 
-## Subir el proyecto a GitHub
+El modo privado:
 
-1. Crea un repositorio vacío en GitHub llamado `AIChatArchive`.
-2. Dentro de la carpeta del proyecto ejecuta:
+- omite el enlace original de HTML, PDF, Markdown, TXT, JSON y manifest;
+- protege el enlace en memoria hasta que Chromium necesita abrirlo;
+- usa un contexto de navegador efímero sin perfil persistente;
+- protege también la URL final después de redirecciones;
+- escanea todos los archivos antes de crear el ZIP;
+- cancela y elimina la exportación parcial si detecta el enlace.
+
+No promete anonimato frente al proveedor ni borrado forense de copias temporales internas de
+Python, Playwright, macOS o Chromium.
+
+## Diagnóstico seguro
 
 ```bash
-git init
-git add .
-git commit -m "Primera versión de AIChatArchive"
-git branch -M main
-git remote add origin https://github.com/YJNWI/AIChatArchive.git
-git push -u origin main
+contextcrate "URL" --debug-safe
 ```
 
+Guarda una estructura limitada del DOM y un resumen técnico sin texto de la conversación,
+capturas, valores de formularios ni URLs completas. Sigue siendo recomendable revisarlo antes de
+publicarlo.
 
-No subas:
+`--debug` guarda la página y captura originales y puede contener datos sensibles. En modo privado
+se desactiva automáticamente.
 
-- `.browser-profile/`
-- `.venv/`
-- `exports/`
-- conversaciones reales
-- cookies, tokens o credenciales
+## Comprobación de extracción
 
-Ya están excluidos por `.gitignore`.
+ContextCrate avisa cuando encuentra cero o muy pocos mensajes, roles desconocidos, duplicados,
+recursos fallidos o un extractor genérico. La exportación incluye `ADVERTENCIAS_EXTRACCION.txt`.
+
+Para cancelar ante problemas críticos:
+
+```bash
+contextcrate "URL" --strict
+```
+
+## Más ejemplos
+
+```bash
+# Conversación que exige iniciar sesión
+contextcrate "URL" --login
+
+# Ocultar navegador
+contextcrate "URL" --headless
+
+# Carpeta de salida distinta
+contextcrate "URL" --output ~/Desktop/ChatsGuardados
+
+# No generar PDF o ZIP
+contextcrate "URL" --no-pdf --no-zip
+
+# Abrir el HTML al terminar
+contextcrate "URL" --open
+```
+
+## Demostración ficticia
+
+`examples/demo_export/` contiene una conversación inventada y sin datos personales para revisar el
+formato de salida. No utiliza contenido de usuarios reales.
 
 ## Desarrollo
 
 ```bash
-source .venv/bin/activate
 pip install -e '.[dev]'
-pytest
+pytest -q
 ruff check .
 ```
 
-La detección de proveedores está en `src/aichatarchive/providers.py`. La extracción profunda de DOM
-y Shadow DOM está en `src/aichatarchive/browser.py`.
+El repositorio incluye Dependabot, CodeQL y formularios para errores y cambios de proveedor.
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) y
+[MIGRACION_DESDE_AICHATARCHIVE.md](MIGRACION_DESDE_AICHATARCHIVE.md).
 
-## Limitaciones conocidas
+## Independencia
 
-- Las páginas pueden cambiar sus selectores y romper parcialmente un adaptador.
-- Recursos con URLs caducadas, DRM, canvas, vídeo protegido o permisos especiales pueden no
-  descargarse.
-- Una conversación muy grande con muchos archivos puede producir un HTML autocontenido enorme.
-- El extractor genérico es una red de seguridad, no una garantía de compatibilidad perfecta.
-- Los enlaces externos citados en una respuesta se conservan, pero naturalmente requieren Internet
-  para abrirse. El texto, las imágenes descargadas y los adjuntos guardados sí funcionan offline.
-
-## Uso responsable
-
-Exporta únicamente conversaciones y archivos a los que tengas derecho de acceso. Respeta la
-privacidad de otras personas, los términos de cada plataforma y los derechos de autor.
+ContextCrate es un proyecto independiente y no está afiliado, patrocinado ni aprobado por OpenAI,
+Google, Anthropic, Microsoft, Perplexity, xAI ni las demás plataformas compatibles.
 
 ## Licencia
 
-MIT.
+MIT. Consulta [LICENSE](LICENSE).

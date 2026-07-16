@@ -1,0 +1,46 @@
+name: Informe de error
+description: Informa de un fallo reproducible de ContextCrate
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "No publiques chats privados, cookies, tokens ni enlaces sensibles."
+  - type: input
+    id: version
+    attributes:
+      label: Versión de ContextCrate
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Proveedor
+      options:
+        - ChatGPT
+        - Gemini
+        - Claude
+        - Perplexity
+        - Copilot
+        - Grok
+        - DeepSeek
+        - Mistral Le Chat
+        - Poe
+        - Meta AI
+        - HuggingChat
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Qué ocurrió
+      description: Incluye pasos y resultado esperado sin datos privados.
+    validations:
+      required: true
+  - type: textarea
+    id: safe_debug
+    attributes:
+      label: Diagnóstico seguro
+      description: Adjunta solo archivos creados con --debug-safe después de revisarlos.

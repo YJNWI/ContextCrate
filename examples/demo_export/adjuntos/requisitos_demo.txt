@@ -1,0 +1,6 @@
+REQUISITOS DE DEMOSTRACIÓN
+
+- La exportación debe poder abrirse sin conexión.
+- La copia no debe permitir continuar el chat original.
+- Las imágenes y adjuntos deben viajar junto a la conversación.
+- Debe existir un paquete fácil de entregar a otra IA.

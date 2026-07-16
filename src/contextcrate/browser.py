@@ -36,6 +36,14 @@ EXTRACT_SCRIPT = r"""
     'gemini said',
     'respuesta de gemini',
     'assistant',
+    'claude said',
+    'claude respondió',
+    'chatgpt said',
+    'copilot said',
+    'perplexity said',
+    'grok said',
+    'deepseek said',
+    'le chat said',
   ]);
 
   const GENERIC_TITLES = new Set([
@@ -46,6 +54,12 @@ EXTRACT_SCRIPT = r"""
     'claude',
     'perplexity',
     'microsoft copilot',
+    'grok',
+    'deepseek',
+    'mistral le chat',
+    'poe',
+    'meta ai',
+    'huggingchat',
     'conversación de ia',
     'conversation with ai',
   ]);
@@ -70,7 +84,23 @@ EXTRACT_SCRIPT = r"""
     if (!(node instanceof Element)) return false;
     if (node.querySelector && node.querySelector('img, video, audio, a[href]')) return false;
     const label = normalizedLabel(node.innerText || node.textContent || '');
-    return Boolean(label) && UI_LABELS.has(label);
+    if (!label || !UI_LABELS.has(label)) return false;
+
+    // No elimines una respuesta real solo porque coincide literalmente con una
+    // etiqueta de interfaz (por ejemplo, un párrafo cuyo texto sea "Assistant").
+    // Las etiquetas visibles de autor suelen ser elementos breves o llevar un
+    // nombre de clase/atributo que indique su función.
+    const marker = [
+      node.tagName || '',
+      node.className || '',
+      node.id || '',
+      node.getAttribute('aria-label') || '',
+      node.getAttribute('data-testid') || '',
+      node.getAttribute('data-test-id') || '',
+    ].join(' ').toLowerCase();
+    const shortLabelTag = ['SPAN', 'LABEL', 'SMALL'].includes(node.tagName);
+    const markedAsLabel = /author|speaker|label|role|heading|said|dijiste|dijo/.test(marker);
+    return shortLabelTag || markedAsLabel;
   }
 
   function visible(el) {
@@ -215,13 +245,20 @@ EXTRACT_SCRIPT = r"""
 
       for (const image of images) {
         if (!visible(image)) continue;
-        const url = absolutize(image.currentSrc || image.getAttribute('src') || '');
+        const rect = image.getBoundingClientRect();
+        const alt = cleanText(image.getAttribute('alt') || image.getAttribute('aria-label') || '');
+        const marker = [image.className || '', image.id || '', alt].join(' ').toLowerCase();
+        // Evita iconos, avatares y logotipos pequeños de la interfaz.
+        if (rect.width <= 48 && rect.height <= 48 && /avatar|logo|icon|profile|account/.test(marker)) continue;
+        const srcset = image.getAttribute('srcset') || '';
+        const srcsetUrl = srcset.split(',').map(part => part.trim().split(/\s+/)[0]).filter(Boolean).pop() || '';
+        const url = absolutize(image.currentSrc || image.getAttribute('src') || srcsetUrl || '');
         if (!url || seen.has('image:' + url)) continue;
         seen.add('image:' + url);
         assets.push({
           url,
           kind: 'image',
-          alt: cleanText(image.getAttribute('alt') || image.getAttribute('aria-label') || ''),
+          alt,
           download_name: '',
         });
       }
@@ -247,15 +284,18 @@ EXTRACT_SCRIPT = r"""
 
   function roleFromElement(el) {
     const values = [];
-    for (const attr of spec.role_attributes || []) {
-      const value = el.getAttribute && el.getAttribute(attr);
-      if (value) values.push(value);
+    let current = el;
+    for (let depth = 0; current && depth < 5; depth++, current = current.parentElement) {
+      for (const attr of spec.role_attributes || []) {
+        const value = current.getAttribute && current.getAttribute(attr);
+        if (value) values.push(value);
+      }
+      values.push(current.className || '');
+      values.push(current.id || '');
     }
-    values.push(el.className || '');
-    values.push(el.id || '');
     const haystack = values.join(' ').toLowerCase();
-    if (/\b(user|human|prompt|question|query|you|tú|tu)\b/.test(haystack)) return 'user';
-    if (/\b(assistant|model|bot|ai|answer|response|claude|gemini|chatgpt|copilot)\b/.test(haystack)) return 'assistant';
+    if (/\b(user|human|prompt|question|query|you|tú|tu|customer)\b/.test(haystack)) return 'user';
+    if (/\b(assistant|model|bot|ai|answer|response|claude|gemini|chatgpt|copilot|grok|deepseek|mistral|poe)\b/.test(haystack)) return 'assistant';
     return 'unknown';
   }
 
@@ -375,7 +415,15 @@ EXTRACT_SCRIPT = r"""
     }
   } else {
     const candidates = queryAllDeep(document, spec.message_selectors || []);
-    for (const candidate of candidates) {
+
+    // Los selectores de respaldo pueden encontrar simultáneamente un mensaje y
+    // su contenedor exterior (por ejemplo, el artículo completo de ChatGPT).
+    // Conserva el candidato más interno para evitar duplicados y texto de UI.
+    const innermostCandidates = candidates.filter(candidate =>
+      !candidates.some(other => other !== candidate && candidate.contains(other))
+    );
+
+    for (const candidate of innermostCandidates) {
       const message = buildMessage(candidate, roleFromElement(candidate));
       if (message) messages.push(message);
     }
@@ -394,7 +442,7 @@ EXTRACT_SCRIPT = r"""
 
   return {
     title: bestTitle(deduped),
-    url: location.href,
+    url: args.include_url ? location.href : '',
     messages: deduped,
   };
 }
@@ -463,8 +511,14 @@ class BrowserSession:
         self._load_entire_page()
         return self.page.url
 
-    def open_protected(self, protected_url: ProtectedURL, login: bool = False) -> str:
-        return protected_url.use(lambda plaintext: self.open(plaintext, login=login))
+    def open_protected(self, protected_url: ProtectedURL, login: bool = False) -> ProtectedURL:
+        def navigate(plaintext: str) -> None:
+            self.open(plaintext, login=login)
+
+        protected_url.use(navigate)
+        # La URL final puede ser distinta por una redirección. Se protege en
+        # cuanto Playwright la entrega y no se devuelve como texto normal.
+        return ProtectedURL.from_plaintext(self.page.url)
 
     def _load_entire_page(self) -> None:
         last_height = -1
@@ -491,9 +545,10 @@ class BrowserSession:
         spec: ProviderSpec,
         *,
         show_source_url: bool = True,
-        source_url_fingerprint: str = "",
+        sensitive_urls: tuple[ProtectedURL, ...] = (),
     ) -> Conversation:
         payload = {
+            "include_url": show_source_url,
             "spec": {
                 "mode": spec.mode,
                 "turn_selectors": list(spec.turn_selectors),
@@ -505,25 +560,29 @@ class BrowserSession:
         }
         result: dict[str, Any] = self.page.evaluate(EXTRACT_SCRIPT, payload)
 
-        # Si el enlace corto redirigió, la URL final puede revelar mejor el proveedor.
-        final_spec = detect_provider(result.get("url") or self.page.url)
-        if spec.key == "generic" and final_spec.key != "generic":
-            spec = final_spec
-            payload["spec"].update(
-                {
-                    "mode": spec.mode,
-                    "turn_selectors": list(spec.turn_selectors),
-                    "user_selectors": list(spec.user_selectors),
-                    "assistant_selectors": list(spec.assistant_selectors),
-                    "message_selectors": list(spec.message_selectors),
-                    "role_attributes": list(spec.role_attributes),
-                }
-            )
-            result = self.page.evaluate(EXTRACT_SCRIPT, payload)
+        # En modo visible se puede usar la redirección para afinar el proveedor.
+        # En modo privado ya se detectó con la URL final protegida, por lo que la
+        # URL no cruza desde JavaScript al proceso de Python.
+        if show_source_url:
+            final_spec = detect_provider(result.get("url") or self.page.url)
+            if spec.key == "generic" and final_spec.key != "generic":
+                spec = final_spec
+                payload["spec"].update(
+                    {
+                        "mode": spec.mode,
+                        "turn_selectors": list(spec.turn_selectors),
+                        "user_selectors": list(spec.user_selectors),
+                        "assistant_selectors": list(spec.assistant_selectors),
+                        "message_selectors": list(spec.message_selectors),
+                        "role_attributes": list(spec.role_attributes),
+                    }
+                )
+                result = self.page.evaluate(EXTRACT_SCRIPT, payload)
 
         raw_messages = result.get("messages") or []
         if not raw_messages and spec.key != "generic":
             generic_payload = {
+                "include_url": show_source_url,
                 "spec": {
                     "mode": GENERIC_PROVIDER.mode,
                     "turn_selectors": list(GENERIC_PROVIDER.turn_selectors),
@@ -538,6 +597,12 @@ class BrowserSession:
                 result = generic_result
                 raw_messages = result.get("messages") or []
 
+        def redact_sensitive(value: str) -> str:
+            result_value = value or ""
+            for protected in sensitive_urls:
+                result_value = protected.redact(result_value)
+            return result_value
+
         messages: list[Message] = []
         for index, raw in enumerate(raw_messages, start=1):
             role = raw.get("role") or "unknown"
@@ -546,28 +611,52 @@ class BrowserSession:
                 "assistant": spec.label,
                 "unknown": "No identificado",
             }.get(role, role.title())
-            assets = [
-                RemoteAsset(
-                    url=item.get("url", ""),
-                    kind=item.get("kind", "image"),
-                    alt=item.get("alt", ""),
-                    download_name=item.get("download_name", ""),
+            assets: list[RemoteAsset] = []
+            for item in raw.get("assets", []):
+                remote_url = item.get("url", "")
+                if not remote_url:
+                    continue
+                # Un enlace de origen nunca debe convertirse en adjunto cuando
+                # se ha pedido ocultarlo.
+                if any(protected.appears_in_text(remote_url) for protected in sensitive_urls):
+                    continue
+                assets.append(
+                    RemoteAsset(
+                        url=remote_url,
+                        kind=item.get("kind", "image"),
+                        alt=redact_sensitive(item.get("alt", "")),
+                        download_name=item.get("download_name", ""),
+                    )
                 )
-                for item in raw.get("assets", [])
-                if item.get("url")
-            ]
             messages.append(
                 Message(
                     index=index,
                     role=role,
                     author=author,
-                    text=raw.get("text", ""),
-                    html=raw.get("html", ""),
+                    text=redact_sensitive(raw.get("text", "")),
+                    html=redact_sensitive(raw.get("html", "")),
                     assets=assets,
                 )
             )
 
-        title = (result.get("title") or "Conversación de IA").strip()
+        # Si un proveedor no expone roles fiables pero devuelve una secuencia
+        # alterna, repara únicamente los desconocidos sin tocar roles seguros.
+        for index, message in enumerate(messages):
+            if message.role != "unknown":
+                continue
+            previous = messages[index - 1].role if index > 0 else ""
+            following = messages[index + 1].role if index + 1 < len(messages) else ""
+            if previous == "user" or following == "user":
+                message.role = "assistant"
+                message.author = spec.label
+            elif previous == "assistant" or following == "assistant":
+                message.role = "user"
+                message.author = "Usuario"
+            elif len(messages) > 1:
+                message.role = "user" if index % 2 == 0 else "assistant"
+                message.author = "Usuario" if message.role == "user" else spec.label
+
+        title = redact_sensitive((result.get("title") or "Conversación de IA").strip())
         final_url = (result.get("url") or self.page.url) if show_source_url else ""
         return Conversation(
             provider=spec.label,
@@ -576,13 +665,67 @@ class BrowserSession:
             final_url=final_url,
             messages=messages,
             show_source_url=show_source_url,
-            source_url_fingerprint=source_url_fingerprint if not show_source_url else "",
             metadata={
                 "provider_key": spec.key,
                 "browser_title": title,
                 "message_count": len(messages),
                 "source_url_hidden": not show_source_url,
             },
+        )
+
+
+    def safe_dom_snapshot(self) -> dict[str, Any]:
+        """Devuelve estructura útil para selectores sin texto ni URLs completas."""
+        return self.page.evaluate(
+            r"""
+            () => {
+              const allowed = [
+                'id', 'class', 'role', 'data-testid', 'data-test-id',
+                'data-role', 'data-content', 'data-message-author-role',
+                'data-message-role', 'data-author-role'
+              ];
+              const clean = value => String(value || '')
+                .replace(/https?:\/\/[^\s"']+/gi, '[URL_OCULTA]')
+                .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[EMAIL_OCULTO]')
+                .replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, '[UUID_OCULTO]')
+                .replace(/[A-Za-z0-9_-]{32,}/g, '[TOKEN_OCULTO]')
+                .replace(/\d{5,}/g, '[NUMERO_OCULTO]')
+                .slice(0, 300);
+              const nodes = [];
+              const seenRoots = new Set();
+              const visitRoot = root => {
+                if (!root || seenRoots.has(root)) return;
+                seenRoots.add(root);
+                let elements = [];
+                try { elements = root.querySelectorAll('*'); } catch (_) {}
+                for (const el of elements) {
+                  if (nodes.length >= 12000) break;
+                  const attrs = {};
+                  for (const name of allowed) {
+                    const value = el.getAttribute && el.getAttribute(name);
+                    if (value) attrs[name] = clean(value);
+                  }
+                  if (Object.keys(attrs).length || el.shadowRoot) {
+                    nodes.push({
+                      tag: (el.tagName || '').toLowerCase(),
+                      attrs,
+                      child_count: el.childElementCount || 0,
+                      shadow_root: Boolean(el.shadowRoot),
+                    });
+                  }
+                  if (el.shadowRoot) visitRoot(el.shadowRoot);
+                }
+              };
+              visitRoot(document);
+              return {
+                schema_version: '1.0',
+                title_present: Boolean(document.title),
+                node_count: nodes.length,
+                truncated: nodes.length >= 12000,
+                nodes,
+              };
+            }
+            """
         )
 
     def screenshot(self, path: Path) -> None:

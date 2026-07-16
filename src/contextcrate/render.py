@@ -251,7 +251,7 @@ def render_html(conversation: Conversation, self_contained: bool = False) -> str
 </header>
 <main>
 {''.join(cards)}
-<footer>Copia estática de solo lectura generada por AIChatArchive. No permite continuar la conversación.</footer>
+<footer>Copia estática de solo lectura generada por ContextCrate. No permite continuar la conversación.</footer>
 </main>
 <script>{JS}</script>
 </body>

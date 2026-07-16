@@ -1,0 +1,44 @@
+{
+  "provider": "Proveedor de demostración",
+  "title": "Cómo trasladar un proyecto entre asistentes de IA",
+  "exported_at": "2026-07-17T00:00:00+02:00",
+  "metadata": {
+    "provider_key": "demo"
+  },
+  "messages": [
+    {
+      "index": 1,
+      "role": "user",
+      "author": "Usuario",
+      "text": "Necesito conservar este proyecto para leerlo offline y poder entregárselo después a otra IA. Revisa el diagrama y los requisitos adjuntos.",
+      "html": "",
+      "assets": [
+        {
+          "kind": "image",
+          "alt": "Flujo desde el chat original hasta otra IA",
+          "download_name": "",
+          "mime_type": "image/svg+xml",
+          "local_path": "imagenes/diagrama_contexto.svg",
+          "error": ""
+        },
+        {
+          "kind": "attachment",
+          "alt": "Requisitos de demostración",
+          "download_name": "",
+          "mime_type": "text/plain",
+          "local_path": "adjuntos/requisitos_demo.txt",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "role": "assistant",
+      "author": "Asistente de IA",
+      "text": "He entendido cuatro requisitos: lectura sin conexión, copia estática, recursos descargados y un paquete de contexto portátil. La exportación debe mantener las decisiones anteriores sin conceder acceso al chat original.",
+      "html": "<p>He entendido cuatro requisitos:</p><ol><li>Lectura sin conexión.</li><li>Copia estática.</li><li>Recursos descargados.</li><li>Paquete de contexto portátil.</li></ol><p>La exportación debe mantener las decisiones anteriores sin conceder acceso al chat original.</p>",
+      "assets": []
+    }
+  ],
+  "source_url_hidden": true
+}

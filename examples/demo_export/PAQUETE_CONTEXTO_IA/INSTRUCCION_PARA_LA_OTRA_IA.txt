@@ -1,0 +1,8 @@
+Lee la conversación adjunta y úsala como contexto de partida.
+
+Reglas:
+1. Respeta las decisiones, requisitos, datos y avances ya establecidos.
+2. Considera las imágenes y los adjuntos como parte de la conversación.
+3. No inventes el contenido de archivos que no puedas abrir.
+4. Antes de continuar, resume brevemente lo que has entendido.
+5. Señala cualquier parte que no hayas podido procesar por límites de formato o contexto.

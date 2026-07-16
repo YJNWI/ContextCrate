@@ -11,7 +11,7 @@ from .models import Conversation
 from .util import guess_extension, slugify
 
 
-DATA_URI_RE = re.compile(r"^data:([^;,]+)?(;base64)?,(.*)$", re.DOTALL)
+DATA_URI_RE = re.compile(r"^data:([^;,]+)?((?:;[^,]*)?),(.*)$", re.DOTALL)
 
 
 class AssetDownloader:
@@ -68,8 +68,9 @@ class AssetDownloader:
             if not match:
                 raise ValueError("URI data no válida")
             mime_type = match.group(1) or "application/octet-stream"
+            parameters = match.group(2) or ""
             encoded = match.group(3)
-            if match.group(2):
+            if ";base64" in parameters.casefold():
                 return base64.b64decode(encoded), mime_type
             return unquote_to_bytes(encoded), mime_type
 

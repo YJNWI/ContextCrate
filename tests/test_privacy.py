@@ -1,8 +1,8 @@
 import json
 
-from aichatarchive.models import Conversation, Message, RemoteAsset
-from aichatarchive.privacy import ProtectedURL
-from aichatarchive.render import render_html, render_markdown, render_text, write_json
+from contextcrate.models import Conversation, Message, RemoteAsset
+from contextcrate.privacy import ProtectedURL
+from contextcrate.render import render_html, render_markdown, render_text, write_json
 
 
 SECRET_URL = "https://share.gemini.google/SecretExample123"
@@ -15,7 +15,6 @@ def hidden_conversation() -> Conversation:
         source_url="",
         final_url="",
         show_source_url=False,
-        source_url_fingerprint="abc123",
         messages=[
             Message(
                 index=1,
@@ -60,7 +59,7 @@ def test_hidden_source_is_absent_from_human_exports(tmp_path) -> None:
     assert SECRET_URL not in payload_text
     assert "https://example.com/private-image-token.png" not in payload_text
     assert payload["source_url_hidden"] is True
-    assert payload["source_url_sha256"] == "abc123"
+    assert "source_url_sha256" not in payload
     assert "source_url" not in payload
     assert "final_url" not in payload
 
@@ -76,3 +75,16 @@ def test_visible_source_is_preserved() -> None:
     )
     assert SECRET_URL in render_html(conversation)
     assert conversation.to_dict()["source_url"] == SECRET_URL
+
+
+def test_protected_url_can_redact_and_scan_files(tmp_path) -> None:
+    protected = ProtectedURL.from_plaintext(SECRET_URL)
+    assert protected.redact(f"Antes {SECRET_URL} después") == (
+        "Antes [ENLACE DE ORIGEN OCULTO] después"
+    )
+    clean = tmp_path / "clean.txt"
+    clean.write_text("sin enlace", encoding="utf-8")
+    leaked = tmp_path / "leaked.txt"
+    leaked.write_text(SECRET_URL, encoding="utf-8")
+    assert protected.appears_in_files([clean, leaked]) == [leaked]
+    protected.clear()

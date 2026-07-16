@@ -54,7 +54,6 @@ class Conversation:
     final_url: str
     messages: list[Message]
     show_source_url: bool = True
-    source_url_fingerprint: str = ""
     exported_at: str = field(
         default_factory=lambda: datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
     )
@@ -76,6 +75,4 @@ class Conversation:
             result["final_url"] = self.final_url
         else:
             result["source_url_hidden"] = True
-            if self.source_url_fingerprint:
-                result["source_url_sha256"] = self.source_url_fingerprint
         return result
