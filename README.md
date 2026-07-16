@@ -55,6 +55,70 @@ Detección incluida para:
 La detección automática no significa que cualquier web vaya a extraerse perfectamente. Cada
 plataforma usa una estructura distinta y puede cambiarla sin aviso.
 
+## Casos de uso principales
+
+### Compartir una conversación sin dar acceso al chat original
+
+AIChatArchive permite convertir una conversación de IA en una copia estática,
+offline y de solo lectura desde su interfaz.
+
+Esto resulta especialmente útil cuando quieres compartir un chat con otra
+persona sin darle acceso a tu cuenta ni permitirle continuar la conversación.
+
+La persona que recibe la exportación puede:
+
+- Leer todos los mensajes.
+- Consultar las imágenes y archivos adjuntos incluidos.
+- Abrir la conversación sin conexión a Internet.
+- Buscar contenido dentro del documento.
+- Conservar una copia aunque el enlace original deje de funcionar.
+
+La copia exportada:
+
+- No incluye un cuadro para escribir.
+- No tiene botón para enviar mensajes.
+- No permite continuar la conversación.
+- No proporciona acceso a la cuenta del propietario.
+- No permite modificar el chat original.
+
+> **Nota:** como ocurre con cualquier archivo local, una persona con las
+> herramientas adecuadas podría modificar manualmente su propia copia del
+> HTML, Markdown o PDF. Esto nunca modifica la conversación original.
+> Los archivos de integridad SHA-256 permiten detectar cambios en el paquete
+> exportado.
+
+### Trasladar el contexto de un chat a otra IA
+
+También puedes usar AIChatArchive para guardar una conversación completa como
+un conjunto de archivos y entregársela después a otro asistente de IA.
+
+Por ejemplo:
+
+1. Exporta la conversación en modo **Archivo completo**.
+2. Abre un nuevo chat en otra plataforma.
+3. Adjunta `conversacion.md`, `conversacion.pdf`,
+   `CONVERSACION_UN_SOLO_ARCHIVO.html` o los archivos que necesites.
+4. Pide a la nueva IA que lea la conversación y la utilice como contexto.
+
+Ejemplo de instrucción:
+
+> Lee la conversación adjunta y úsala como contexto de partida. Respeta las
+> decisiones, requisitos, datos y avances ya establecidos. Antes de continuar,
+> resume brevemente lo que has entendido.
+
+Esto permite:
+
+- Continuar un proyecto en otra plataforma de IA.
+- Cambiar de modelo sin perder el trabajo anterior.
+- Entregar el historial completo a otra persona o equipo.
+- Conservar decisiones, requisitos, código, imágenes y documentos.
+- Crear una copia de seguridad portátil de conversaciones importantes.
+
+La cantidad de información que la nueva IA pueda procesar dependerá de los
+formatos de archivo que admita y del límite de contexto del modelo. Para chats
+muy largos, `conversacion.md` suele ser el formato más fácil de interpretar.
+Las imágenes y adjuntos pueden subirse junto a él cuando sean necesarios.
+
 ## Instalación en macOS
 
 ### 1. Comprobar Python
