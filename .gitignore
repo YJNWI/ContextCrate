@@ -10,3 +10,5 @@ dist/
 exports/
 .browser-profile/
 *.zip
+
+.backups/
